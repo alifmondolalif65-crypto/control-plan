@@ -83,8 +83,6 @@ app.get('/', (req, res) => {
     <title>Admin Login - Control Panel</title>
     <style>
         body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 0; }
-        
-        /* ১. প্রথমে শুধু এই Login Screen দেখাবে */
         #loginScreen {
             display: flex;
             align-items: center;
@@ -127,7 +125,6 @@ app.get('/', (req, res) => {
         .login-box button:hover { background: #16a34a; }
         #errorMsg { color: #f87171; font-size: 14px; margin-top: 12px; display: none; font-weight: bold; }
 
-        /* ২. পাসওয়ার্ড সঠিক না হওয়া পর্যন্ত মেইন পেজ সম্পূর্ণ লুকানো থাকবে */
         #dashboardScreen { display: none; padding: 30px; }
         .container { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
         .header-bar { margin-top: 0; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
@@ -146,7 +143,6 @@ app.get('/', (req, res) => {
 </head>
 <body>
 
-    <!-- ১. Admin Password Login Screen -->
     <div id="loginScreen">
         <div class="login-box">
             <h2>🔒 Admin Access</h2>
@@ -156,7 +152,6 @@ app.get('/', (req, res) => {
         </div>
     </div>
 
-    <!-- ২. Main Control Panel (পাসওয়ার্ড সঠিক হলেই শুধু এটি আসবে) -->
     <div id="dashboardScreen">
         <div class="container">
             <h2 class="header-bar">
@@ -235,12 +230,48 @@ app.get('/', (req, res) => {
             keys.forEach(pcId => {
                 const u = pcs[pcId];
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td><input class="note-input" type="text" value="' + u.name + '" onchange="updateName(\'' + pcId + '\', this.value)" /></td>' +
-                    '<td class="pc-id">' + u.pcId + '</td>' +
-                    '<td style="font-size:13px; color:#94a3b8;">' + u.lastSeen + '</td>' +
-                    '<td><span class="' + (u.enabled ? 'badge-on' : 'badge-off') + '">' + (u.enabled ? 'ACTIVE (ON)' : 'BLOCKED (OFF)') + '</span></td>' +
-                    '<td><button class="btn ' + (u.enabled ? 'btn-off' : 'btn-on') + '" onclick="togglePC(\'' + pcId + '\', ' + (!u.enabled) + ')">Turn ' + (u.enabled ? 'OFF' : 'ON') + '</button>' +
-                    '<button class="btn btn-del" onclick="deletePC(\'' + pcId + '\')">Delete</button></td>';
+
+                const tdName = document.createElement('td');
+                const inp = document.createElement('input');
+                inp.className = 'note-input';
+                inp.type = 'text';
+                inp.value = u.name;
+                inp.onchange = function() { updateName(pcId, inp.value); };
+                tdName.appendChild(inp);
+
+                const tdId = document.createElement('td');
+                tdId.className = 'pc-id';
+                tdId.textContent = u.pcId;
+
+                const tdSeen = document.createElement('td');
+                tdSeen.style.cssText = 'font-size:13px; color:#94a3b8;';
+                tdSeen.textContent = u.lastSeen;
+
+                const tdStatus = document.createElement('td');
+                const span = document.createElement('span');
+                span.className = u.enabled ? 'badge-on' : 'badge-off';
+                span.textContent = u.enabled ? 'ACTIVE (ON)' : 'BLOCKED (OFF)';
+                tdStatus.appendChild(span);
+
+                const tdAction = document.createElement('td');
+                const btnToggle = document.createElement('button');
+                btnToggle.className = 'btn ' + (u.enabled ? 'btn-off' : 'btn-on');
+                btnToggle.textContent = 'Turn ' + (u.enabled ? 'OFF' : 'ON');
+                btnToggle.onclick = function() { togglePC(pcId, !u.enabled); };
+
+                const btnDel = document.createElement('button');
+                btnDel.className = 'btn btn-del';
+                btnDel.textContent = 'Delete';
+                btnDel.onclick = function() { deletePC(pcId); };
+
+                tdAction.appendChild(btnToggle);
+                tdAction.appendChild(btnDel);
+
+                tr.appendChild(tdName);
+                tr.appendChild(tdId);
+                tr.appendChild(tdSeen);
+                tr.appendChild(tdStatus);
+                tr.appendChild(tdAction);
                 tbody.appendChild(tr);
             });
         }
